@@ -23,19 +23,24 @@ const (
 
 type Config struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Camouflage server (host:port) that receives the traffic of clients
-	// failing JLS authentication.
+	// Server only. Camouflage server (host:port) that receives the traffic of
+	// clients failing JLS authentication.
 	Upstream string `protobuf:"bytes,1,opt,name=upstream,proto3" json:"upstream,omitempty"`
-	// SNI clients must send. Defaults to the host of upstream when it is a
-	// domain.
+	// Server: the SNI clients must send, defaulting to the host of upstream when
+	// it is a domain. Client: the SNI to send, defaulting to the server address
+	// when it is a domain. Both sides must agree.
 	ServerName string `protobuf:"bytes,2,opt,name=server_name,json=serverName,proto3" json:"server_name,omitempty"`
 	// Forwarding rate limit to the camouflage server, in bits per second
 	// (like ShadowQUIC's rate-limit). Zero disables the limit.
 	RateLimit uint64 `protobuf:"varint,3,opt,name=rate_limit,json=rateLimit,proto3" json:"rate_limit,omitempty"`
 	// TLS ALPN. Defaults to ["h3"].
 	Alpn []string `protobuf:"bytes,4,rep,name=alpn,proto3" json:"alpn,omitempty"`
-	// Accept 0-RTT.
-	ZeroRtt       bool `protobuf:"varint,5,opt,name=zero_rtt,json=zeroRtt,proto3" json:"zero_rtt,omitempty"`
+	// Server only. Accept 0-RTT. (The client parrots Chrome through uTLS,
+	// which has no session resumption, so it never sends 0-RTT.)
+	ZeroRtt bool `protobuf:"varint,5,opt,name=zero_rtt,json=zeroRtt,proto3" json:"zero_rtt,omitempty"`
+	// Client only. Carry UDP over unidirectional streams instead of QUIC
+	// datagrams.
+	UdpOverStream bool `protobuf:"varint,6,opt,name=udp_over_stream,json=udpOverStream,proto3" json:"udp_over_stream,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -105,11 +110,18 @@ func (x *Config) GetZeroRtt() bool {
 	return false
 }
 
+func (x *Config) GetUdpOverStream() bool {
+	if x != nil {
+		return x.UdpOverStream
+	}
+	return false
+}
+
 var File_transport_internet_shadowquic_config_proto protoreflect.FileDescriptor
 
 const file_transport_internet_shadowquic_config_proto_rawDesc = "" +
 	"\n" +
-	"*transport/internet/shadowquic/config.proto\x12\"xray.transport.internet.shadowquic\"\x93\x01\n" +
+	"*transport/internet/shadowquic/config.proto\x12\"xray.transport.internet.shadowquic\"\xbb\x01\n" +
 	"\x06Config\x12\x1a\n" +
 	"\bupstream\x18\x01 \x01(\tR\bupstream\x12\x1f\n" +
 	"\vserver_name\x18\x02 \x01(\tR\n" +
@@ -117,7 +129,8 @@ const file_transport_internet_shadowquic_config_proto_rawDesc = "" +
 	"\n" +
 	"rate_limit\x18\x03 \x01(\x04R\trateLimit\x12\x12\n" +
 	"\x04alpn\x18\x04 \x03(\tR\x04alpn\x12\x19\n" +
-	"\bzero_rtt\x18\x05 \x01(\bR\azeroRttB\x88\x01\n" +
+	"\bzero_rtt\x18\x05 \x01(\bR\azeroRtt\x12&\n" +
+	"\x0fudp_over_stream\x18\x06 \x01(\bR\rudpOverStreamB\x88\x01\n" +
 	"&com.xray.transport.internet.shadowquicP\x01Z7github.com/xtls/xray-core/transport/internet/shadowquic\xaa\x02\"Xray.Transport.Internet.Shadowquicb\x06proto3"
 
 var (

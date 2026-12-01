@@ -1,7 +1,7 @@
-github.com/KuwaLee/quic-go v0.0.0-20261201001659-87a3d6fc6dc1 h1:zNy82mlmlmzZap7Z4EOOTO/K0H/0h9Ys13wnwD7p2zc=
-github.com/KuwaLee/quic-go v0.0.0-20261201001659-87a3d6fc6dc1/go.mod h1:/BSzLLxMid3Aeyei4M48oAxk37aR/XUXI0uBfMgpA6Q=
-github.com/KuwaLee/utls v0.0.0-20261201000401-3f3707e3a5eb h1:JnOD+fZAQVwBaz91exa+1Fi8qqM7+JwjXMtbFxzetYY=
-github.com/KuwaLee/utls v0.0.0-20261201000401-3f3707e3a5eb/go.mod h1:rc/ctWeKlh9LSk5k90KlSPcwF7P6D31mn/9GI2NAfBI=
+github.com/KuwaLee/quic-go v0.0.0-20261201014058-33d0cbf389a7 h1:YWWQ+k5wZ1o3oSzHA96eAnC85FNF7yNUhDzAqYtysTM=
+github.com/KuwaLee/quic-go v0.0.0-20261201014058-33d0cbf389a7/go.mod h1:zSbPXPBBezesOvpKf/3PDTqaS4030LWzMUpfYlafpGg=
+github.com/KuwaLee/utls v0.0.0-20261201014010-40b7a7059c33 h1:LLVb5fe/mIrrxy4dtGAn9626lxcYcE8yw4mzd9tnJ1A=
+github.com/KuwaLee/utls v0.0.0-20261201014010-40b7a7059c33/go.mod h1:rc/ctWeKlh9LSk5k90KlSPcwF7P6D31mn/9GI2NAfBI=
 github.com/bufbuild/protocompile v0.14.1 h1:iA73zAf/fyljNjQKwYzUHD6AD4R8KMasmwa/FBatYVw=
 github.com/bufbuild/protocompile v0.14.1/go.mod h1:ppVdAIhbr2H8asPk6k4pY7t9zB1OU5DoEw9xY/FUi1c=
 github.com/chzyer/logex v1.1.10/go.mod h1:+Ywpsq7O8HXn0nuIou7OrIPyXbp3wmkHB+jjWRnGsAI=

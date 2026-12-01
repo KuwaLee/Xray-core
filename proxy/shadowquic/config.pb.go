@@ -66,13 +66,61 @@ func (x *ServerConfig) GetUsers() []*protocol.User {
 	return nil
 }
 
+// ClientConfig is the outbound: the server and the user (an Account) to log
+// in as.
+type ClientConfig struct {
+	state         protoimpl.MessageState   `protogen:"open.v1"`
+	Server        *protocol.ServerEndpoint `protobuf:"bytes,1,opt,name=server,proto3" json:"server,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ClientConfig) Reset() {
+	*x = ClientConfig{}
+	mi := &file_proxy_shadowquic_config_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ClientConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ClientConfig) ProtoMessage() {}
+
+func (x *ClientConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_proxy_shadowquic_config_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ClientConfig.ProtoReflect.Descriptor instead.
+func (*ClientConfig) Descriptor() ([]byte, []int) {
+	return file_proxy_shadowquic_config_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *ClientConfig) GetServer() *protocol.ServerEndpoint {
+	if x != nil {
+		return x.Server
+	}
+	return nil
+}
+
 var File_proxy_shadowquic_config_proto protoreflect.FileDescriptor
 
 const file_proxy_shadowquic_config_proto_rawDesc = "" +
 	"\n" +
-	"\x1dproxy/shadowquic/config.proto\x12\x15xray.proxy.shadowquic\x1a\x1acommon/protocol/user.proto\"@\n" +
+	"\x1dproxy/shadowquic/config.proto\x12\x15xray.proxy.shadowquic\x1a!common/protocol/server_spec.proto\x1a\x1acommon/protocol/user.proto\"@\n" +
 	"\fServerConfig\x120\n" +
-	"\x05users\x18\x01 \x03(\v2\x1a.xray.common.protocol.UserR\x05usersBa\n" +
+	"\x05users\x18\x01 \x03(\v2\x1a.xray.common.protocol.UserR\x05users\"L\n" +
+	"\fClientConfig\x12<\n" +
+	"\x06server\x18\x01 \x01(\v2$.xray.common.protocol.ServerEndpointR\x06serverBa\n" +
 	"\x19com.xray.proxy.shadowquicP\x01Z*github.com/xtls/xray-core/proxy/shadowquic\xaa\x02\x15Xray.Proxy.Shadowquicb\x06proto3"
 
 var (
@@ -87,18 +135,21 @@ func file_proxy_shadowquic_config_proto_rawDescGZIP() []byte {
 	return file_proxy_shadowquic_config_proto_rawDescData
 }
 
-var file_proxy_shadowquic_config_proto_msgTypes = make([]protoimpl.MessageInfo, 1)
+var file_proxy_shadowquic_config_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
 var file_proxy_shadowquic_config_proto_goTypes = []any{
-	(*ServerConfig)(nil),  // 0: xray.proxy.shadowquic.ServerConfig
-	(*protocol.User)(nil), // 1: xray.common.protocol.User
+	(*ServerConfig)(nil),            // 0: xray.proxy.shadowquic.ServerConfig
+	(*ClientConfig)(nil),            // 1: xray.proxy.shadowquic.ClientConfig
+	(*protocol.User)(nil),           // 2: xray.common.protocol.User
+	(*protocol.ServerEndpoint)(nil), // 3: xray.common.protocol.ServerEndpoint
 }
 var file_proxy_shadowquic_config_proto_depIdxs = []int32{
-	1, // 0: xray.proxy.shadowquic.ServerConfig.users:type_name -> xray.common.protocol.User
-	1, // [1:1] is the sub-list for method output_type
-	1, // [1:1] is the sub-list for method input_type
-	1, // [1:1] is the sub-list for extension type_name
-	1, // [1:1] is the sub-list for extension extendee
-	0, // [0:1] is the sub-list for field type_name
+	2, // 0: xray.proxy.shadowquic.ServerConfig.users:type_name -> xray.common.protocol.User
+	3, // 1: xray.proxy.shadowquic.ClientConfig.server:type_name -> xray.common.protocol.ServerEndpoint
+	2, // [2:2] is the sub-list for method output_type
+	2, // [2:2] is the sub-list for method input_type
+	2, // [2:2] is the sub-list for extension type_name
+	2, // [2:2] is the sub-list for extension extendee
+	0, // [0:2] is the sub-list for field type_name
 }
 
 func init() { file_proxy_shadowquic_config_proto_init() }
@@ -112,7 +163,7 @@ func file_proxy_shadowquic_config_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proxy_shadowquic_config_proto_rawDesc), len(file_proxy_shadowquic_config_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   1,
+			NumMessages:   2,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

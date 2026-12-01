@@ -7,17 +7,22 @@ option java_package = "com.xray.transport.internet.shadowquic";
 option java_multiple_files = true;
 
 message Config {
-  // Camouflage server (host:port) that receives the traffic of clients
-  // failing JLS authentication.
+  // Server only. Camouflage server (host:port) that receives the traffic of
+  // clients failing JLS authentication.
   string upstream = 1;
-  // SNI clients must send. Defaults to the host of upstream when it is a
-  // domain.
+  // Server: the SNI clients must send, defaulting to the host of upstream when
+  // it is a domain. Client: the SNI to send, defaulting to the server address
+  // when it is a domain. Both sides must agree.
   string server_name = 2;
   // Forwarding rate limit to the camouflage server, in bits per second
   // (like ShadowQUIC's rate-limit). Zero disables the limit.
   uint64 rate_limit = 3;
   // TLS ALPN. Defaults to ["h3"].
   repeated string alpn = 4;
-  // Accept 0-RTT.
+  // Server only. Accept 0-RTT. (The client parrots Chrome through uTLS,
+  // which has no session resumption, so it never sends 0-RTT.)
   bool zero_rtt = 5;
+  // Client only. Carry UDP over unidirectional streams instead of QUIC
+  // datagrams.
+  bool udp_over_stream = 6;
 }

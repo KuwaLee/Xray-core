@@ -35,3 +35,27 @@ func TestDecideBrutal(t *testing.T) {
 		})
 	}
 }
+
+// The cases mirror apernet/hysteria core/client/client.go.
+func TestDecideBrutalClient(t *testing.T) {
+	const mbps = 1_000_000 / 8
+	for _, c := range []struct {
+		name     string
+		params   *internet.QuicParams
+		serverRx uint64
+		rxAuto   bool
+		tx       uint64
+	}{
+		{"server has no limit: own brutalUp", &internet.QuicParams{BrutalUp: 50 * mbps}, 0, false, 50 * mbps},
+		{"server rx below brutalUp", &internet.QuicParams{BrutalUp: 50 * mbps}, 20 * mbps, false, 20 * mbps},
+		{"server rx above brutalUp", &internet.QuicParams{BrutalUp: 50 * mbps}, 200 * mbps, false, 50 * mbps},
+		{"server asks for rxAuto", &internet.QuicParams{BrutalUp: 50 * mbps}, 100 * mbps, true, 0},
+		{"no brutalUp and no server limit", &internet.QuicParams{}, 0, false, 0},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			if tx := decideBrutalClient(c.params, c.serverRx, c.rxAuto); tx != c.tx {
+				t.Fatalf("got tx=%d, want %d", tx, c.tx)
+			}
+		})
+	}
+}

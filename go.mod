@@ -69,6 +69,6 @@ tool (
 	google.golang.org/protobuf/cmd/protoc-gen-go
 )
 
-replace github.com/apernet/quic-go => github.com/KuwaLee/quic-go v0.0.0-20261201001659-87a3d6fc6dc1
+replace github.com/apernet/quic-go => github.com/KuwaLee/quic-go v0.0.0-20261201014058-33d0cbf389a7
 
-replace github.com/refraction-networking/utls => github.com/KuwaLee/utls v0.0.0-20261201000401-3f3707e3a5eb
+replace github.com/refraction-networking/utls => github.com/KuwaLee/utls v0.0.0-20261201014010-40b7a7059c33

@@ -6,8 +6,15 @@ option go_package = "github.com/xtls/xray-core/proxy/shadowquic";
 option java_package = "com.xray.proxy.shadowquic";
 option java_multiple_files = true;
 
+import "common/protocol/server_spec.proto";
 import "common/protocol/user.proto";
 
 message ServerConfig {
   repeated xray.common.protocol.User users = 1;
+}
+
+// ClientConfig is the outbound: the server and the user (an Account) to log
+// in as.
+message ClientConfig {
+  xray.common.protocol.ServerEndpoint server = 1;
 }
