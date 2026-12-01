@@ -54,6 +54,11 @@ func (v *Validator) Add(user *protocol.MemoryUser) error {
 	if !ok {
 		return errors.New("shadowquic: not a shadowquic account")
 	}
+	// The username already identifies the user, so it stands in for the email
+	// (stats, access log, routing "user" rules, API removal) when none is set.
+	if user.Email == "" {
+		user.Email = account.Username
+	}
 	v.mu.Lock()
 	defer v.mu.Unlock()
 	if _, exists := v.users[account.Username]; exists {
