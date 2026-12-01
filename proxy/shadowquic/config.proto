@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+package xray.proxy.shadowquic;
+option csharp_namespace = "Xray.Proxy.Shadowquic";
+option go_package = "github.com/xtls/xray-core/proxy/shadowquic";
+option java_package = "com.xray.proxy.shadowquic";
+option java_multiple_files = true;
+
+import "common/protocol/user.proto";
+
+message ServerConfig {
+  repeated xray.common.protocol.User users = 1;
+}

@@ -38,6 +38,8 @@ func (p TransportProtocol) Build() (string, error) {
 		return "", errors.PrintRemovedFeatureError("QUIC transport (without web service, etc.)", "XHTTP stream-one H3")
 	case "hysteria":
 		return "hysteria", nil
+	case "shadowquic":
+		return "shadowquic", nil
 	case "masque":
 		return "masque", nil
 	case "xdrive":
@@ -65,6 +67,7 @@ type StreamConfig struct {
 	WSSettings          *WebSocketConfig   `json:"wsSettings"`
 	HTTPUPGRADESettings *HttpUpgradeConfig `json:"httpupgradeSettings"`
 	HysteriaSettings    *HysteriaConfig    `json:"hysteriaSettings"`
+	ShadowquicSettings  *ShadowquicConfig  `json:"shadowquicSettings"`
 	MASQUESettings      *MasqueConfig      `json:"masqueSettings"`
 	XDRIVESettings      *XDriveConfig      `json:"xdriveSettings"`
 	SocketSettings      *SocketConfig      `json:"sockopt"`
@@ -208,6 +211,16 @@ func (c *StreamConfig) Build() (*internet.StreamConfig, error) {
 		config.TransportSettings = append(config.TransportSettings, &internet.TransportConfig{
 			ProtocolName: "hysteria",
 			Settings:     serial.ToTypedMessage(hs),
+		})
+	}
+	if c.ShadowquicSettings != nil {
+		ss, err := c.ShadowquicSettings.Build()
+		if err != nil {
+			return nil, errors.New("Failed to build ShadowQUIC config.").Base(err)
+		}
+		config.TransportSettings = append(config.TransportSettings, &internet.TransportConfig{
+			ProtocolName: "shadowquic",
+			Settings:     serial.ToTypedMessage(ss),
 		})
 	}
 	if c.MASQUESettings != nil {

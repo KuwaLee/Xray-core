@@ -1,0 +1,14 @@
+syntax = "proto3";
+
+package xray.proxy.shadowquic.account;
+option csharp_namespace = "Xray.Proxy.Shadowquic.Account";
+option go_package = "github.com/xtls/xray-core/proxy/shadowquic/account";
+option java_package = "com.xray.proxy.shadowquic.account";
+option java_multiple_files = true;
+
+// Account is a ShadowQUIC (JLS) user. username is rustls-jls's user_iv and
+// password its user_pwd.
+message Account {
+  string username = 1;
+  string password = 2;
+}

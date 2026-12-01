@@ -1,0 +1,23 @@
+syntax = "proto3";
+
+package xray.transport.internet.shadowquic;
+option csharp_namespace = "Xray.Transport.Internet.Shadowquic";
+option go_package = "github.com/xtls/xray-core/transport/internet/shadowquic";
+option java_package = "com.xray.transport.internet.shadowquic";
+option java_multiple_files = true;
+
+message Config {
+  // Camouflage server (host:port) that receives the traffic of clients
+  // failing JLS authentication.
+  string upstream = 1;
+  // SNI clients must send. Defaults to the host of upstream when it is a
+  // domain.
+  string server_name = 2;
+  // Forwarding rate limit to the camouflage server, in bytes per second.
+  // Zero disables the limit.
+  uint64 rate_limit = 3;
+  // TLS ALPN. Defaults to ["h3"].
+  repeated string alpn = 4;
+  // Accept 0-RTT.
+  bool zero_rtt = 5;
+}

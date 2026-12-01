@@ -68,3 +68,7 @@ tool (
 	google.golang.org/grpc/cmd/protoc-gen-go-grpc
 	google.golang.org/protobuf/cmd/protoc-gen-go
 )
+
+replace github.com/apernet/quic-go => github.com/KuwaLee/quic-go v0.0.0-20261201000508-9f6cdc8fbfff
+
+replace github.com/refraction-networking/utls => github.com/KuwaLee/utls v0.0.0-20261201000401-3f3707e3a5eb
