@@ -158,9 +158,10 @@ func (l *Listener) handleExtension(state *connState, stream *quic.Stream) {
 		if err != nil {
 			return
 		}
-		rxAuto := l.negotiateBrutal(state.quicConn, rx)
+		tx, rxAuto := l.negotiateBrutal(state.quicConn, rx)
 		errors.LogDebug(context.Background(), "shadowquic: brutal negotiation from ", state.quicConn.RemoteAddr(),
-			": client rx=", rx, " B/s, server brutal=", !rxAuto, ", server rx=", l.quicParams.BrutalDown, " B/s")
+			": client rx=", rx, " B/s, server brutal tx=", tx, " B/s (0 = not brutal), server rx=", l.quicParams.BrutalDown,
+			" B/s, rxAuto=", rxAuto)
 		_ = WriteBrutalNegotiationResponse(stream, l.quicParams.BrutalDown, rxAuto)
 	case extensionOpcodeConn:
 		var sub [1]byte
@@ -180,35 +181,59 @@ func (l *Listener) handleExtension(state *connState, stream *quic.Stream) {
 }
 
 // setInitialCongestion applies the configured controller before any
-// negotiation. Same semantics as the Hysteria transport.
+// negotiation: BBR unless "reno", or Brutal at brutalUp for "force-brutal".
 func (l *Listener) setInitialCongestion(conn *quic.Conn) {
 	p := l.quicParams
-	switch p.Congestion {
-	case "reno":
-	case "force-brutal":
+	switch {
+	case p.Congestion == "reno":
+	case p.Congestion == "force-brutal" && p.BrutalUp > 0:
 		congestion.UseBrutal(conn, p.BrutalUp, p.BrutalDisableLossCompensation)
 	default:
 		congestion.UseBBR(conn, bbr.Profile(p.BbrProfile))
 	}
 }
 
-// negotiateBrutal answers mihomo's Brutal negotiation. clientRx is the
-// bandwidth the client wants to receive. It reports rxAuto: true when this
-// side does not send with Brutal.
-func (l *Listener) negotiateBrutal(conn *quic.Conn, clientRx uint64) bool {
-	p := l.quicParams
-	switch p.Congestion {
-	case "", "brutal":
-		if p.BrutalUp == 0 || clientRx == 0 {
-			congestion.UseBBR(conn, bbr.Profile(p.BbrProfile))
-			return true
+// negotiateBrutal answers mihomo's Brutal negotiation with the semantics of
+// the official Hysteria 2 server (apernet/hysteria core/server/server.go).
+// clientRx is the bandwidth the client wants to receive. It returns the rate
+// this side now sends with Brutal (0 when it does not) and rxAuto.
+//
+//   - "" or "brutal": the client's rx decides. brutalUp, when set, is only a
+//     cap. A client that sends no rx gets the configured controller (BBR).
+//   - "bbr" or "reno": like ignoreClientBandwidth. This side keeps its
+//     controller and answers rxAuto, so the client does not send with Brutal
+//     either.
+//   - "force-brutal": keep sending at brutalUp whatever the client asks.
+//
+// As in Hysteria, rxAuto only reflects the "bbr"/"reno" choice; it is not set
+// just because this side did not pick Brutal for one connection.
+func (l *Listener) negotiateBrutal(conn *quic.Conn, clientRx uint64) (tx uint64, rxAuto bool) {
+	tx, rxAuto, reconfigure := decideBrutal(l.quicParams, clientRx)
+	if reconfigure {
+		if tx > 0 {
+			congestion.UseBrutal(conn, tx, l.quicParams.BrutalDisableLossCompensation)
+		} else {
+			congestion.UseBBR(conn, bbr.Profile(l.quicParams.BbrProfile))
 		}
-		congestion.UseBrutal(conn, min(p.BrutalUp, clientRx), p.BrutalDisableLossCompensation)
-		return false
+	}
+	return tx, rxAuto
+}
+
+// decideBrutal is the decision part of negotiateBrutal. reconfigure reports
+// whether the connection's controller changes (to Brutal at tx, or to BBR
+// when tx is 0); otherwise it keeps the one setInitialCongestion chose.
+func decideBrutal(p *internet.QuicParams, clientRx uint64) (tx uint64, rxAuto, reconfigure bool) {
+	switch p.Congestion {
+	case "bbr", "reno":
+		return 0, true, false
 	case "force-brutal":
-		return false
+		return p.BrutalUp, false, false
 	default:
-		return true
+		tx = clientRx
+		if p.BrutalUp > 0 && tx > p.BrutalUp {
+			tx = p.BrutalUp
+		}
+		return tx, false, true
 	}
 }
 

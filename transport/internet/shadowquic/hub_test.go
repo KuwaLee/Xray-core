@@ -1,0 +1,37 @@
+package shadowquic
+
+import (
+	"testing"
+
+	"github.com/xtls/xray-core/transport/internet"
+)
+
+// The cases mirror apernet/hysteria core/server/server.go.
+func TestDecideBrutal(t *testing.T) {
+	const mbps = 1_000_000 / 8
+	for _, c := range []struct {
+		name        string
+		params      *internet.QuicParams
+		clientRx    uint64
+		tx          uint64
+		rxAuto      bool
+		reconfigure bool
+	}{
+		{"client only: Brutal at the client's rx", &internet.QuicParams{}, 300 * mbps, 300 * mbps, false, true},
+		{"brutal is the same as unset", &internet.QuicParams{Congestion: "brutal"}, 300 * mbps, 300 * mbps, false, true},
+		{"brutalUp caps the client's rx", &internet.QuicParams{BrutalUp: 100 * mbps}, 300 * mbps, 100 * mbps, false, true},
+		{"brutalUp above the client's rx", &internet.QuicParams{BrutalUp: 500 * mbps}, 300 * mbps, 300 * mbps, false, true},
+		{"client sends no rx: BBR, still no rxAuto", &internet.QuicParams{BrutalUp: 100 * mbps}, 0, 0, false, true},
+		{"bbr ignores the client", &internet.QuicParams{Congestion: "bbr", BrutalUp: 100 * mbps}, 300 * mbps, 0, true, false},
+		{"reno ignores the client", &internet.QuicParams{Congestion: "reno"}, 300 * mbps, 0, true, false},
+		{"force-brutal keeps brutalUp", &internet.QuicParams{Congestion: "force-brutal", BrutalUp: 100 * mbps}, 300 * mbps, 100 * mbps, false, false},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			tx, rxAuto, reconfigure := decideBrutal(c.params, c.clientRx)
+			if tx != c.tx || rxAuto != c.rxAuto || reconfigure != c.reconfigure {
+				t.Fatalf("got tx=%d rxAuto=%v reconfigure=%v, want tx=%d rxAuto=%v reconfigure=%v",
+					tx, rxAuto, reconfigure, c.tx, c.rxAuto, c.reconfigure)
+			}
+		})
+	}
+}
