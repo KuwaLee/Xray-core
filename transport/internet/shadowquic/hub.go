@@ -74,7 +74,7 @@ func (l *Listener) handleConn(conn *quic.Conn) {
 	go func() {
 		select {
 		case <-conn.HandshakeComplete():
-			errors.LogDebug(context.Background(), "shadowquic: ", conn.RemoteAddr(), " authenticated as ", jls.User,
+			errors.LogInfo(context.Background(), "shadowquic: ", conn.RemoteAddr(), " authenticated as ", jls.User,
 				", 0-RTT: ", conn.ConnectionState().Used0RTT)
 		case <-conn.Context().Done():
 		}
@@ -159,7 +159,7 @@ func (l *Listener) handleExtension(state *connState, stream *quic.Stream) {
 			return
 		}
 		tx, rxAuto := l.negotiateBrutal(state.quicConn, rx)
-		errors.LogDebug(context.Background(), "shadowquic: brutal negotiation from ", state.quicConn.RemoteAddr(),
+		errors.LogInfo(context.Background(), "shadowquic: brutal negotiation from ", state.quicConn.RemoteAddr(),
 			": client rx=", rx, " B/s, server brutal tx=", tx, " B/s (0 = not brutal), server rx=", l.quicParams.BrutalDown,
 			" B/s, rxAuto=", rxAuto)
 		_ = WriteBrutalNegotiationResponse(stream, l.quicParams.BrutalDown, rxAuto)
