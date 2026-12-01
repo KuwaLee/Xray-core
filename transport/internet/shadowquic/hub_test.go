@@ -6,7 +6,8 @@ import (
 	"github.com/xtls/xray-core/transport/internet"
 )
 
-// The cases mirror apernet/hysteria core/server/server.go.
+// Server side: the rules of Xray's Hysteria 2 server, plus "bbr"/"reno" as
+// ignoreClientBandwidth.
 func TestDecideBrutal(t *testing.T) {
 	const mbps = 1_000_000 / 8
 	for _, c := range []struct {
@@ -17,8 +18,8 @@ func TestDecideBrutal(t *testing.T) {
 		rxAuto      bool
 		reconfigure bool
 	}{
-		{"client only: Brutal at the client's rx", &internet.QuicParams{}, 300 * mbps, 300 * mbps, false, true},
-		{"brutal is the same as unset", &internet.QuicParams{Congestion: "brutal"}, 300 * mbps, 300 * mbps, false, true},
+		{"no brutalUp: BBR even if the client asks", &internet.QuicParams{}, 300 * mbps, 0, false, true},
+		{"brutal without brutalUp: BBR", &internet.QuicParams{Congestion: "brutal"}, 300 * mbps, 0, false, true},
 		{"brutalUp caps the client's rx", &internet.QuicParams{BrutalUp: 100 * mbps}, 300 * mbps, 100 * mbps, false, true},
 		{"brutalUp above the client's rx", &internet.QuicParams{BrutalUp: 500 * mbps}, 300 * mbps, 300 * mbps, false, true},
 		{"client sends no rx: BBR, still no rxAuto", &internet.QuicParams{BrutalUp: 100 * mbps}, 0, 0, false, true},

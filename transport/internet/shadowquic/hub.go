@@ -193,20 +193,22 @@ func (l *Listener) setInitialCongestion(conn *quic.Conn) {
 	}
 }
 
-// negotiateBrutal answers mihomo's Brutal negotiation with the semantics of
-// the official Hysteria 2 server (apernet/hysteria core/server/server.go).
-// clientRx is the bandwidth the client wants to receive. It returns the rate
-// this side now sends with Brutal (0 when it does not) and rxAuto.
+// negotiateBrutal answers mihomo's Brutal negotiation. clientRx is the
+// bandwidth the client wants to receive. It returns the rate this side now
+// sends with Brutal (0 when it does not) and rxAuto.
 //
-//   - "" or "brutal": the client's rx decides. brutalUp, when set, is only a
-//     cap. A client that sends no rx gets the configured controller (BBR).
-//   - "bbr" or "reno": like ignoreClientBandwidth. This side keeps its
-//     controller and answers rxAuto, so the client does not send with Brutal
-//     either.
+//   - "" or "brutal": as Xray's Hysteria 2 server, Brutal needs both a
+//     brutalUp here and an rx from the client, and sends at the smaller one;
+//     brutalUp is the cap that keeps a client from claiming more than this
+//     server's uplink. Otherwise BBR.
+//   - "bbr" or "reno": like the official server's ignoreClientBandwidth. This
+//     side keeps its controller and answers rxAuto, so the client does not
+//     send with Brutal either.
 //   - "force-brutal": keep sending at brutalUp whatever the client asks.
 //
-// As in Hysteria, rxAuto only reflects the "bbr"/"reno" choice; it is not set
-// just because this side did not pick Brutal for one connection.
+// rxAuto only reflects the "bbr"/"reno" choice; it is not set just because
+// this side did not pick Brutal for one connection, so the client still
+// decides its own upload.
 func (l *Listener) negotiateBrutal(conn *quic.Conn, clientRx uint64) (tx uint64, rxAuto bool) {
 	tx, rxAuto, reconfigure := decideBrutal(l.quicParams, clientRx)
 	if reconfigure {
@@ -229,11 +231,10 @@ func decideBrutal(p *internet.QuicParams, clientRx uint64) (tx uint64, rxAuto, r
 	case "force-brutal":
 		return p.BrutalUp, false, false
 	default:
-		tx = clientRx
-		if p.BrutalUp > 0 && tx > p.BrutalUp {
-			tx = p.BrutalUp
+		if p.BrutalUp == 0 || clientRx == 0 {
+			return 0, false, true
 		}
-		return tx, false, true
+		return min(p.BrutalUp, clientRx), false, true
 	}
 }
 
