@@ -13,8 +13,8 @@ message Config {
   // SNI clients must send. Defaults to the host of upstream when it is a
   // domain.
   string server_name = 2;
-  // Forwarding rate limit to the camouflage server, in bytes per second.
-  // Zero disables the limit.
+  // Forwarding rate limit to the camouflage server, in bits per second
+  // (like ShadowQUIC's rate-limit). Zero disables the limit.
   uint64 rate_limit = 3;
   // TLS ALPN. Defaults to ["h3"].
   repeated string alpn = 4;

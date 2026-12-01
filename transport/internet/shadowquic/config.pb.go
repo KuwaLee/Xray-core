@@ -29,8 +29,8 @@ type Config struct {
 	// SNI clients must send. Defaults to the host of upstream when it is a
 	// domain.
 	ServerName string `protobuf:"bytes,2,opt,name=server_name,json=serverName,proto3" json:"server_name,omitempty"`
-	// Forwarding rate limit to the camouflage server, in bytes per second.
-	// Zero disables the limit.
+	// Forwarding rate limit to the camouflage server, in bits per second
+	// (like ShadowQUIC's rate-limit). Zero disables the limit.
 	RateLimit uint64 `protobuf:"varint,3,opt,name=rate_limit,json=rateLimit,proto3" json:"rate_limit,omitempty"`
 	// TLS ALPN. Defaults to ["h3"].
 	Alpn []string `protobuf:"bytes,4,rep,name=alpn,proto3" json:"alpn,omitempty"`

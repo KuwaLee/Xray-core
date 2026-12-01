@@ -1,5 +1,5 @@
-github.com/KuwaLee/quic-go v0.0.0-20261201000508-9f6cdc8fbfff h1:/5jEYVnYO5vrGwJk0bgO302h/odruPlSSZJnoo1djg0=
-github.com/KuwaLee/quic-go v0.0.0-20261201000508-9f6cdc8fbfff/go.mod h1:/BSzLLxMid3Aeyei4M48oAxk37aR/XUXI0uBfMgpA6Q=
+github.com/KuwaLee/quic-go v0.0.0-20261201001659-87a3d6fc6dc1 h1:zNy82mlmlmzZap7Z4EOOTO/K0H/0h9Ys13wnwD7p2zc=
+github.com/KuwaLee/quic-go v0.0.0-20261201001659-87a3d6fc6dc1/go.mod h1:/BSzLLxMid3Aeyei4M48oAxk37aR/XUXI0uBfMgpA6Q=
 github.com/KuwaLee/utls v0.0.0-20261201000401-3f3707e3a5eb h1:JnOD+fZAQVwBaz91exa+1Fi8qqM7+JwjXMtbFxzetYY=
 github.com/KuwaLee/utls v0.0.0-20261201000401-3f3707e3a5eb/go.mod h1:rc/ctWeKlh9LSk5k90KlSPcwF7P6D31mn/9GI2NAfBI=
 github.com/bufbuild/protocompile v0.14.1 h1:iA73zAf/fyljNjQKwYzUHD6AD4R8KMasmwa/FBatYVw=
