@@ -200,7 +200,7 @@ func negotiateBrutalClient(state *connState, p *internet.QuicParams) {
 		return
 	}
 	if err != nil {
-		errors.LogInfo(context.Background(), "shadowquic: brutal negotiation with ", state.quicConn.RemoteAddr(),
+		errors.LogDebug(context.Background(), "shadowquic: brutal negotiation with ", state.quicConn.RemoteAddr(),
 			" failed, using local brutalUp=", p.BrutalUp, " B/s: ", err)
 		if p.BrutalUp > 0 {
 			congestion.UseBrutal(state.quicConn, p.BrutalUp, p.BrutalDisableLossCompensation)
@@ -211,7 +211,7 @@ func negotiateBrutalClient(state *connState, p *internet.QuicParams) {
 	if tx > 0 {
 		congestion.UseBrutal(state.quicConn, tx, p.BrutalDisableLossCompensation)
 	}
-	errors.LogInfo(context.Background(), "shadowquic: brutal negotiation with ", state.quicConn.RemoteAddr(),
+	errors.LogDebug(context.Background(), "shadowquic: brutal negotiation with ", state.quicConn.RemoteAddr(),
 		": server rx=", serverRx, " B/s, rxAuto=", rxAuto, ", client brutal tx=", tx, " B/s (0 = not brutal)")
 }
 
